@@ -23,8 +23,8 @@ typedef struct {
 
 // Direction Index:       0   1   2   3
 // Direction:            up right down left
-static const int dr[4] = {-1,0,1,0}, 
-                 dc[4] = {0,1,0,-1}; 
+static const int dr[4] = {-1, 0, 1, 0}, 
+                 dc[4] = {0, 1, 0, -1}; 
 
 static uint32_t random(Game *g) {
     uint32_t x = g->rng;
@@ -38,8 +38,7 @@ static uint32_t random(Game *g) {
 }
 
 static int IsInside(int row, int col) {
-    return row >= 0 && row < N &&
-           col >= 0 && col < N;
+    return row >= 0 && row < N && col >= 0 && col < N;
 }
 
 
@@ -63,10 +62,43 @@ API Game *rt_new(uint32_t seed) {
 
     g->rng = seed ? seed : 1;
 
-    //Randomly assign
+    //Randomly assign crash location and direction
     g->crash_r = random(g) % N; //Row
     g->crash_c = random(g) % N; //Column
     g->current = random(g) % 4; //Direction: 0 = up, 1 = right, 2 = down, 3 = left
+
+    //Randomly assign 8 survivors' location
+    for (int i = 0; i < COUNT; i++) {
+        int row, col;
+        int j;
+
+        do {
+            //Within 3 rows and columns of the crash.
+            row = g->crash_r + (int)(random(g) % 7) - 3;
+            col = g->crash_c + (int)(random(g) % 7) - 3;
+
+            if (!IsInside(row, col)) {
+                continue;
+            }
+
+            //Check for overlap.
+            for (j = 0; j < i; j++) {
+                //Location overlapped 
+                if (g->people[j].row == row && g->people[j].col == col) {
+                    break;
+                }
+            }
+
+            //No overlap, assign location
+            //if j < i, overlap occurred, try new location
+            if (j == i) {
+                break;
+            }
+        } while (1);
+
+        row = g->people[i].row;
+        col = g->people[i].col;
+    }
 
     return g;
 }
