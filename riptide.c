@@ -42,6 +42,8 @@ static int IsInside(int row, int col) {
            col >= 0 && col < N;
 }
 
+
+
 API int rt_count(Game *g, int state) {
     int i, n = 0;
 
@@ -52,6 +54,27 @@ API int rt_count(Game *g, int state) {
     return n;
 }
 
+API Game *rt_new(uint32_t seed) {
+    Game *g = calloc(1, sizeof(Game));
+
+    if (g == NULL) {
+        return NULL;
+    }
+
+    g->rng = seed ? seed : 1;
+
+    //Randomly assign
+    g->crash_r = random(g) % N; //Row
+    g->crash_c = random(g) % N; //Column
+    g->current = random(g) % 4; //Direction: 0 = up, 1 = right, 2 = down, 3 = left
+
+    return g;
+}
+
+API void rt_free(Game *g) {
+    free(g);
+}
+
 API int testing_connection(void) {
     return 8;
-}
+}  
