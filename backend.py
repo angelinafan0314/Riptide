@@ -1,13 +1,41 @@
-import ctypes
+import ctypes as C
 from pathlib import Path
+import time
 
 class Engine:
-    def __init__(self):
-        dll_path = Path(__file__).resolve().parent / "riptide_engine.dll"
-        self.lib = ctypes.CDLL(str(dll_path))
+    def __init__(self, seed=None):
+        root = Path(__file__).resolve().parent
+        self.lib = C.CDLL(str(root / "riptide_engine.dll"))
 
-        self.lib.testing_connection.argtypes = []
-        self.lib.testing_connection.restype = ctypes.c_int
+        self.lib.rt_new.argtypes = [C.c_uint32]
+        self.lib.rt_new.restype = C.c_void_p
 
-    def test_connection(self):
-        return self.lib.testing_connection()
+        self.lib.rt_count.argtypes = [C.c_void_p, C.c_int]
+        self.lib.rt_count.restype = C.c_int
+
+        self.lib.rt_free.argtypes = [C.c_void_p]
+        self.lib.rt_free.restype = None
+
+        # Current Time for Seed
+        if seed is None:
+            seed = time.time_ns() & 0xFFFFFFFF
+
+        # Call Function rt_new() from C
+        self.handle = self.lib.rt_new(seed)
+
+        # Stop if C if Function rt_new() Could Not Create the Game
+        if not self.handle:
+            raise MemoryError("Unable to create game")
+
+    def count(self, state):
+        # Call Function rt_count() from C
+        # 0 = drifting, 1 = rescued, 2 = lost
+        return self.lib.rt_count(self.handle, state)
+
+    
+    def close(self):
+        # Call Function rt_free() from C
+        if self.handle:
+            self.lib.rt_free(self.handle)
+
+            self.handle = None
