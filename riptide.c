@@ -21,6 +21,27 @@ typedef struct {
     uint32_t rng; //random generator
 } Game;
 
+// Direction Index:       0   1   2   3
+// Direction:            up right down left
+static const int dr[4] = {-1,0,1,0}, 
+                 dc[4] = {0,1,0,-1}; 
+
+static uint32_t random(Game *g) {
+    uint32_t x = g->rng;
+
+    x ^= x << 13;
+    x ^= x >> 17;
+    x ^= x << 5;
+
+    g->rng = x;
+    return x;
+}
+
+static int IsInside(int row, int col) {
+    return row >= 0 && row < N &&
+           col >= 0 && col < N;
+}
+
 API int rt_count(Game *g, int state) {
     int i, n = 0;
 
