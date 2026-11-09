@@ -90,14 +90,14 @@ API Game *rt_new(uint32_t seed) {
             }
 
             //No overlap, assign location
-            //if j < i, overlap occurred, try new location
+            //if j < i, overlap occurred, get new location
             if (j == i) {
                 break;
             }
         } while (1);
 
-        row = g->people[i].row;
-        col = g->people[i].col;
+        g->people[i].row = row;
+        g->people[i].col = col;
     }
 
     return g;
@@ -116,5 +116,8 @@ static void drift(Game *g) {
         if (s->state != 0) {
             continue;
         }
+
+        int weights[4]; //Drift direction weights for up, right, down, left        
+        int weight_total = 0;  //Total weights for drift
     }
 }
