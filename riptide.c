@@ -67,7 +67,7 @@ API Game *rt_new(uint32_t seed) {
     g->crash_c = random(g) % N; //Column
     g->current = random(g) % 4; //Direction: 0 = up, 1 = right, 2 = down, 3 = left
 
-    //Randomly assign 8 survivors' location
+    //Randomly assign location
     for (int i = 0; i < COUNT; i++) {
         int row, col;
         int j;
@@ -107,6 +107,14 @@ API void rt_free(Game *g) {
     free(g);
 }
 
-API int testing_connection(void) {
-    return 8;
-}  
+static void drift(Game *g) {
+    for (int i = 0; i < COUNT; i++) {
+        //Get current survivor
+        Survivor *s = &g->people[i];
+
+        //Skip (Rescued or lost)
+        if (s->state != 0) {
+            continue;
+        }
+    }
+}
