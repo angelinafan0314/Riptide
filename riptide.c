@@ -119,5 +119,26 @@ static void drift(Game *g) {
 
         int weights[4]; //Drift direction weights for up, right, down, left        
         int weight_total = 0;  //Total weights for drift
+
+        //Set drift direction weights
+        //Weights: 50 current, 20 sideways, 10 opposite
+        for (int d = 0; d < 4; d++) {
+            int weight;
+
+            if (d == g->current) {
+                weight = 50;
+            }
+            //Opposite
+            else if (d == (g->current + 2) % 4) {
+                weight = 10;
+            }
+            //Sideways
+            else {
+                weight = 20;
+            }
+            
+            weights[d] = weight;
+            weight_total += weight;
+        }
     }
 }
