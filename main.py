@@ -16,10 +16,24 @@ CELL_SIZE = 46 #Square's Width and Height in Pixels
 GRID_X = 54
 GRID_Y = 145
 
+#Clicked Square
+selected_cell = None
+
 while running:
     for event in pg.event.get():
+        
         if event.type == pg.QUIT:
             running = False
+
+        #Get Clicked Square
+        if event.type == pg.MOUSEBUTTONDOWN and event.button == 1:
+            mouse_x, mouse_y = event.pos
+            clicked_col = (mouse_x - GRID_X) // CELL_SIZE
+            clicked_row = (mouse_y - GRID_Y) // CELL_SIZE
+
+            #Check Inside the Grid
+            if 0 <= clicked_row < GRID_SIZE and 0 <= clicked_col < GRID_SIZE:
+                selected_cell = (clicked_row, clicked_col)
 
     screen.fill("#081827")
 
@@ -28,17 +42,23 @@ while running:
 
     #Ocean Grid
     for row in range(GRID_SIZE):
+
         for col in range(GRID_SIZE):
-            #Set this Square's Position and Size.
+            #Set Square's Position and Size.
             rect = pg.Rect( GRID_X + col * CELL_SIZE,
                             GRID_Y + row * CELL_SIZE,
                             CELL_SIZE,
                             CELL_SIZE
             )
 
-            #Two Ocean Colors
+            #Ocean Colors
             #Dark Blue; Lighter Dark Blue
             color = "#0d3a59" if (row + col) % 2 else "#103f60"
+
+            #Clicked Color
+            #Gray
+            if selected_cell == (row, col):
+                color = "#83929d"
 
             #Ocean Square
             pg.draw.rect(screen, color, rect)
