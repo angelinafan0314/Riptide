@@ -26,6 +26,9 @@ class Engine:
         self.lib.IsReadytoSearch.argtypes = [C.c_void_p, C.c_int, C.c_int]
         self.lib.IsReadytoSearch.restype = C.c_int
 
+        self.lib.time_update.argtypes = [C.c_void_p, C.c_int]
+        self.lib.time_update.restype = None
+
         # Call Function rt_new()
         self.handle = self.lib.rt_new(seed)
 
@@ -47,6 +50,10 @@ class Engine:
         # Call function IsReadytoSearch
         return bool(self.lib.IsReadytoSearch(self.handle, row, col))
     
+    def time_update(self, milliseconds):
+        # Call function time_update
+        self.lib.time_update(self.handle, milliseconds)
+
     def close(self):
         # Call Function rt_free()
         if self.handle:
