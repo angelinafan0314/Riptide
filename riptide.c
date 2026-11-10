@@ -101,6 +101,27 @@ API Game *rt_new(uint32_t seed) {
     return g;
 }
 
+static void rescue(Game *g) {
+
+    if (g->search_ms == 0) {
+        return;
+    }
+
+    for (int i = 0; i < COUNT; i++) {
+
+        Survivor *s = &g->people[i];
+
+        if (s->state == 0 && s->row == g->search_r && s->col == g->search_c) {
+
+            //State = rescued
+            s->state = 1;
+
+            //Square's rescue count++
+            g->rescued[s->row][s->col]++;
+        }
+    }
+}
+
 API int IsReadytoSearch(Game *g, int row, int col) {
 
     if (!IsInside(row, col)) {
