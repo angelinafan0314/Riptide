@@ -58,7 +58,7 @@ API Game *rt_new(uint32_t seed) {
         return NULL;
     }
 
-    g->rng = seed ? seed : 1; //Return 1 if seed = 0
+    g->rng = seed ? seed : 1; //Use 1 if seed = 0
 
     //Randomly assign crash location and direction
     g->crash_r = random(g) % N; //Row
@@ -122,16 +122,34 @@ static void rescue(Game *g) {
     }
 }
 
+//Square's color state: 0 = ocean, 1 = searching, 2 = rescued
+API int square_color(Game *g, int row, int col) {
+
+    if (!IsInside(row, col)) {
+        return -1;
+    }
+
+    if (g->rescued[row][col] > 0) {
+        return 2;
+    }
+
+    if (g->search_ms > 0 && row == g->search_r && col == g->search_c) {
+        return 1;
+    }
+
+    return 0;
+}
+
 API int IsReadytoSearch(Game *g, int row, int col) {
 
     if (!IsInside(row, col)) {
         return 0;
     }
 
-    //Rescue state = rescued or lost
+    //Rescued square
     if (g->rescued[row][col] > 0) {
-    return 0;
-}
+        return 0;
+    }
 
     if (g->search_ms > 0) {
         return 0;
