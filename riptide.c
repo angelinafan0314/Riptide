@@ -138,6 +138,8 @@ API int IsReadytoSearch(Game *g, int row, int col) {
     //200 milliseconds
     g->search_ms = 200;
 
+    rescue(g);
+
     return 1;
 }
 
