@@ -58,7 +58,7 @@ API Game *rt_new(uint32_t seed) {
         return NULL;
     }
 
-    g->rng = seed ? seed : 1;
+    g->rng = seed ? seed : 1; //Return 1 if seed = 0
 
     //Randomly assign crash location and direction
     g->crash_r = random(g) % N; //Row
@@ -71,7 +71,7 @@ API Game *rt_new(uint32_t seed) {
         int j;
 
         do {
-            //Within 3 rows and columns of the crash.
+            //Within 3 rows and columns of the crash
             row = g->crash_r + (int)(random(g) % 7) - 3;
             col = g->crash_c + (int)(random(g) % 7) - 3;
 
@@ -79,16 +79,16 @@ API Game *rt_new(uint32_t seed) {
                 continue;
             }
 
-            //Check for overlap.
+            //Check overlap
             for (j = 0; j < i; j++) {
-                //Location overlapped 
+
                 if (g->people[j].row == row && g->people[j].col == col) {
                     break;
                 }
             }
 
             //No overlap, assign location
-            //if j < i, overlap occurred, get new location
+            //if j < i, Get new location
             if (j == i) {
                 break;
             }
@@ -101,22 +101,55 @@ API Game *rt_new(uint32_t seed) {
     return g;
 }
 
-API void rt_free(Game *g) {
-    free(g);
+API int IsReadytoSearch(Game *g, int row, int col) {
+
+    if (!IsInside(row, col)) {
+        return 0;
+    }
+
+    if (g->search_ms > 0) {
+        return 0;
+    }
+
+    g->search_r = row;
+    g->search_c = col;
+
+    //200 milliseconds
+    g->search_ms = 200;
+
+    return 1;
+}
+
+//Elapsed milliseconds sent by Python
+API void time_update(Game *g, int milliseconds) {
+
+    if (milliseconds <= 0) {
+        return;
+    }
+
+    if (g->search_ms > 0) {
+        g->search_ms -= milliseconds;
+
+        if (g->search_ms < 0) {
+            g->search_ms = 0;
+        }
+    }
 }
 
 static void drift(Game *g) {
+
     for (int i = 0; i < COUNT; i++) {
+
         //Get current survivor
         Survivor *s = &g->people[i];
 
-        //Skip (Rescued or lost)
+        //Skip (Rescued or Lost)
         if (s->state != 0) {
             continue;
         }
 
         int weights[4]; //Drift direction weights for up, right, down, left        
-        int weight_total = 0;  //Total weights for drift
+        int weight_total = 0;  //Total weights
 
         //Get drift direction
         //Weights: 50% current, 20% sideways, 10% opposite
@@ -144,7 +177,7 @@ static void drift(Game *g) {
             if (IsInside(next_row, next_col) && g->rescued[next_row][next_col] > 0) {
                 weight = 0;
             }
-
+        
             weights[d] = weight;
             weight_total += weight;
         }
@@ -152,7 +185,9 @@ static void drift(Game *g) {
         if (weight_total == 0) {
             continue;
         }
-
-
     }
+}
+
+API void rt_free(Game *g) {
+    free(g);
 }
