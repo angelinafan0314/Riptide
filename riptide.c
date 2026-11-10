@@ -23,8 +23,8 @@ typedef struct {
 
 // Direction Index:       0   1   2   3
 // Direction:            up right down left
-static const int dr[4] = {-1, 0, 1, 0}, 
-                 dc[4] = {0, 1, 0, -1}; 
+static const int drow[4] = {-1, 0, 1, 0}, 
+                 dcol[4] = {0, 1, 0, -1}; 
 
 static uint32_t random(Game *g) {
     uint32_t x = g->rng;
@@ -41,8 +41,6 @@ static int IsInside(int row, int col) {
     return row >= 0 && row < N && col >= 0 && col < N;
 }
 
-
-
 API int rt_count(Game *g, int state) {
     int i, n = 0;
 
@@ -54,7 +52,7 @@ API int rt_count(Game *g, int state) {
 }
 
 API Game *rt_new(uint32_t seed) {
-    Game *g = calloc(1, sizeof(Game));
+    Game *g = calloc(1, sizeof(Game)); //Init Game struct to 0
 
     if (g == NULL) {
         return NULL;
@@ -120,8 +118,8 @@ static void drift(Game *g) {
         int weights[4]; //Drift direction weights for up, right, down, left        
         int weight_total = 0;  //Total weights for drift
 
-        //Set drift direction weights
-        //Weights: 50 current, 20 sideways, 10 opposite
+        //Get drift direction
+        //Weights: 50% current, 20% sideways, 10% opposite
         for (int d = 0; d < 4; d++) {
             int weight;
 
@@ -136,9 +134,25 @@ static void drift(Game *g) {
             else {
                 weight = 20;
             }
-            
+
+            //Get next square  
+            int next_row = s->row + drow[d];
+            int next_col = s->col + dcol[d];
+
+            //Check inside the grid
+            //Check rescued square
+            if (IsInside(next_row, next_col) && g->rescued[next_row][next_col] > 0) {
+                weight = 0;
+            }
+
             weights[d] = weight;
             weight_total += weight;
         }
+
+        if (weight_total == 0) {
+            continue;
+        }
+
+
     }
 }
