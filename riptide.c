@@ -231,6 +231,18 @@ static void drift(Game *g) {
         if (weight_total == 0) {
             continue;
         }
+
+        int roll = random(g) % weight_total;
+        int direction;
+
+        for (direction = 0; direction < 4; direction++) {
+
+            if (roll < weights[direction]) {
+                break;
+            }
+
+            roll -= weights[direction];
+        }
     }
 }
 
