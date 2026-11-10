@@ -128,6 +128,11 @@ API int IsReadytoSearch(Game *g, int row, int col) {
         return 0;
     }
 
+    //Rescue state = rescued or lost
+    if (g->rescued[row][col] > 0) {
+    return 0;
+}
+
     if (g->search_ms > 0) {
         return 0;
     }
