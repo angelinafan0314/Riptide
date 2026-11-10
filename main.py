@@ -37,7 +37,7 @@ while running:
 
             #Check Inside the Grid
             if 0 <= clicked_row < GRID_SIZE and 0 <= clicked_col < GRID_SIZE:
-                selected_cell = (clicked_row, clicked_col)
+                engine.IsReadytoSearch(clicked_row, clicked_col)
 
     screen.fill("#081827")
 
