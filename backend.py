@@ -23,6 +23,9 @@ class Engine:
         self.lib.square_color.argtypes = [C.c_void_p, C.c_int, C.c_int]
         self.lib.square_color.restype = C.c_int
 
+        self.lib.IsReadytoSearch.argtypes = [C.c_void_p, C.c_int, C.c_int]
+        self.lib.IsReadytoSearch.restype = C.c_int
+
         # Call Function rt_new()
         self.handle = self.lib.rt_new(seed)
 
@@ -32,13 +35,17 @@ class Engine:
 
     def count(self, state):
         # Call Function rt_count()
-        # 0 drifting; 1 rescued; 2 lost
+        # 0 Drifting; 1 Rescued; 2 Lost
         return self.lib.rt_count(self.handle, state)
 
     def square_color(self, row, col):
         # Call function square_color
-        # 0 = ocean, 1  searching; 2 rescued; -1 outside
+        # 0 = ocean, 1 Searching; 2 Rescued; -1 Outside
         return self.lib.square_color(self.handle, row, col)
+
+    def IsReadytoSearch(self, row, col):
+        # Call function IsReadytoSearch
+        return bool(self.lib.IsReadytoSearch(self.handle, row, col))
     
     def close(self):
         # Call Function rt_free()
