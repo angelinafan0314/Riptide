@@ -258,6 +258,12 @@ static void drift(Game *g) {
             int last_col = s->col - dcol[direction];
             g->lost[last_row][last_col]++;
         }
+        //Ssearching square
+        else if (g->search_ms > 0 &&
+                 s->row == g->search_r && s->col == g->search_c &&
+                 g->rescued[s->row][s->col] == 0) {
+            rescue(g);
+        }
     }
 }
 
