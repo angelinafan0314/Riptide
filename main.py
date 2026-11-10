@@ -1,5 +1,7 @@
 import pygame as pg
 
+from backend import Engine
+
 pg.init()
 
 screen = pg.display.set_mode((1024, 768))
@@ -18,6 +20,8 @@ GRID_Y = 145
 
 #Clicked Square
 selected_cell = None
+
+engine = Engine()
 
 while running:
     for event in pg.event.get():
@@ -69,5 +73,7 @@ while running:
 
     pg.display.flip()
     clock.tick(60)
+
+engine.close()
 
 pg.quit()
