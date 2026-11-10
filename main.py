@@ -21,6 +21,10 @@ GRID_Y = 145
 engine = Engine()
 
 while running:
+
+    milliseconds = clock.tick(60)
+    engine.time_update(milliseconds)
+
     for event in pg.event.get():
         
         if event.type == pg.QUIT:
@@ -70,8 +74,12 @@ while running:
             #Black
             pg.draw.rect(screen, "#050f18", rect, 1)
 
+            #Rescued square
+            #Red Mark
+            if state == 2:
+                pg.draw.circle(screen, "#f16c75", rect.center, 9)
+
     pg.display.flip()
-    clock.tick(60)
 
 engine.close()
 
