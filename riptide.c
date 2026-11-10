@@ -235,6 +235,7 @@ static void drift(Game *g) {
         int roll = random(g) % weight_total;
         int direction;
 
+        //Get drift direction
         for (direction = 0; direction < 4; direction++) {
 
             if (roll < weights[direction]) {
@@ -242,6 +243,20 @@ static void drift(Game *g) {
             }
 
             roll -= weights[direction];
+        }
+
+        //Drift once
+        s->row += drow[direction];
+        s->col += dcol[direction];
+
+        //Lost
+        if (!IsInside(s->row, s->col)) {
+            s->state = 2;
+
+            //Count loss
+            int last_row = s->row - drow[direction];
+            int last_col = s->col - dcol[direction];
+            g->lost[last_row][last_col]++;
         }
     }
 }
