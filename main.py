@@ -18,9 +18,6 @@ CELL_SIZE = 46 #Square's Width and Height in Pixels
 GRID_X = 54
 GRID_Y = 145
 
-#Clicked Square
-selected_cell = None
-
 engine = Engine()
 
 while running:
@@ -59,9 +56,11 @@ while running:
             #Dark Blue; Lighter Dark Blue
             color = "#0d3a59" if (row + col) % 2 else "#103f60"
 
+            state = engine.square_color(row, col)
+
             #Clicked Color
             #Gray
-            if selected_cell == (row, col):
+            if state == 1 or state == 2:
                 color = "#83929d"
 
             #Ocean Square
