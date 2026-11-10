@@ -20,7 +20,10 @@ class Engine:
         if seed is None:
             seed = time.time_ns() & 0xFFFFFFFF
 
-        # Call Function rt_new() from C
+        self.lib.square_color.argtypes = [C.c_void_p, C.c_int, C.c_int]
+        self.lib.square_color.restype = C.c_int
+
+        # Call Function rt_new()
         self.handle = self.lib.rt_new(seed)
 
         # Stop if C if Function rt_new() Could Not Create the Game
@@ -28,13 +31,17 @@ class Engine:
             raise MemoryError("Unable to create game")
 
     def count(self, state):
-        # Call Function rt_count() from C
-        # 0 = drifting, 1 = rescued, 2 = lost
+        # Call Function rt_count()
+        # 0 drifting; 1 rescued; 2 lost
         return self.lib.rt_count(self.handle, state)
 
+    def square_color(self, row, col):
+        # Call function square_color
+        # 0 = ocean, 1  searching; 2 rescued; -1 outside
+        return self.lib.square_color(self.handle, row, col)
     
     def close(self):
-        # Call Function rt_free() from C
+        # Call Function rt_free()
         if self.handle:
             self.lib.rt_free(self.handle)
 
