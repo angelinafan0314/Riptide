@@ -239,6 +239,16 @@ API int square_color(Game *g, int row, int col) {
     return 0;
 }
 
+//Lost survivors
+API int get_lost_survivors(Game *g, int row, int col) {
+
+    if (!IsInside(row, col)) {
+        return -1;
+    }
+
+    return g->lost[row][col];
+}
+
 API int IsReadytoSearch(Game *g, int row, int col) {
 
     if (!IsInside(row, col)) {
