@@ -51,6 +51,15 @@ API int rt_count(Game *g, int state) {
     return n;
 }
 
+//Get crash location
+API int get_crash_row(Game *g) {
+    return g->crash_r;
+}
+
+API int get_crash_col(Game *g) {
+    return g->crash_c;
+}
+
 API Game *rt_new(uint32_t seed) {
     Game *g = calloc(1, sizeof(Game)); //Init Game struct to 0
 
