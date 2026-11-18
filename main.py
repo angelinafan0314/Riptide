@@ -21,6 +21,9 @@ GRID_Y = 145
 
 engine = Engine()
 
+crash_row = engine.get_crash_row()
+crash_col = engine.get_crash_col()
+
 while running:
 
     milliseconds = clock.tick(60)
@@ -79,6 +82,23 @@ while running:
             #Red Mark
             if state == 2:
                 pg.draw.circle(screen, "#f16c75", rect.center, 9)
+
+            #Crash square
+            if row == crash_row and col == crash_col:
+                marker_x = rect.x + 10
+                marker_y = rect.y + 10
+
+                # Draw the horizontal and vertical lines of the cross.
+                pg.draw.line(
+                    screen, "#ffc76b",
+                    (marker_x - 5, marker_y),
+                    (marker_x + 5, marker_y), 3
+                )
+                pg.draw.line(
+                    screen, "#ffc76b",
+                    (marker_x, marker_y - 5),
+                    (marker_x, marker_y + 5), 3
+                )
 
     drifting = engine.count(0)
     rescued = engine.count(1)
