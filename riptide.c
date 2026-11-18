@@ -122,71 +122,6 @@ static void rescue(Game *g) {
     }
 }
 
-//Square's color state: 0 = ocean, 1 = searching, 2 = rescued
-API int square_color(Game *g, int row, int col) {
-
-    if (!IsInside(row, col)) {
-        return -1;
-    }
-
-    if (g->rescued[row][col] > 0) {
-        return 2;
-    }
-
-    if (g->search_ms > 0 && row == g->search_r && col == g->search_c) {
-        return 1;
-    }
-
-    return 0;
-}
-
-API int IsReadytoSearch(Game *g, int row, int col) {
-
-    if (!IsInside(row, col)) {
-        return 0;
-    }
-
-    //Rescued square
-    if (g->rescued[row][col] > 0) {
-        return 0;
-    }
-
-    if (g->search_ms > 0) {
-        return 0;
-    }
-
-    g->search_r = row;
-    g->search_c = col;
-
-    //200 milliseconds
-    g->search_ms = 200;
-
-    rescue(g);
-
-    return 1;
-}
-
-API int IsReadytoDrift(Game *g){
-    //2000 milliseconds
-    return g->drift_ms >= 2000;
-}
-
-//Elapsed milliseconds sent by Python
-API void time_update(Game *g, int milliseconds) {
-
-    if (milliseconds <= 0) {
-        return;
-    }
-
-    if (g->search_ms > 0) {
-        g->search_ms -= milliseconds;
-
-        if (g->search_ms < 0) {
-            g->search_ms = 0;
-        }
-    }
-}
-
 static void drift(Game *g) {
 
     for (int i = 0; i < COUNT; i++) {
@@ -263,11 +198,91 @@ static void drift(Game *g) {
             int last_col = s->col - dcol[direction];
             g->lost[last_row][last_col]++;
         }
-        //Ssearching square
+        //Search square
         else if (g->search_ms > 0 &&
                  s->row == g->search_r && s->col == g->search_c &&
                  g->rescued[s->row][s->col] == 0) {
             rescue(g);
+        } 
+    }
+}
+
+//Square's color state: 0 = ocean, 1 = searching, 2 = rescued
+API int square_color(Game *g, int row, int col) {
+
+    if (!IsInside(row, col)) {
+        return -1;
+    }
+
+    if (g->rescued[row][col] > 0) {
+        return 2;
+    }
+
+    if (g->search_ms > 0 && row == g->search_r && col == g->search_c) {
+        return 1;
+    }
+
+    return 0;
+}
+
+API int IsReadytoSearch(Game *g, int row, int col) {
+
+    if (!IsInside(row, col)) {
+        return 0;
+    }
+
+    //Rescued square
+    if (g->rescued[row][col] > 0) {
+        return 0;
+    }
+
+    if (g->search_ms > 0) {
+        return 0;
+    }
+
+    g->search_r = row;
+    g->search_c = col;
+
+    //200 milliseconds
+    g->search_ms = 200;
+
+    rescue(g);
+
+    return 1;
+}
+
+API int IsReadytoDrift(Game *g){
+    //2000 milliseconds
+    return g->drift_ms >= 2000;
+}
+
+API void time_update(Game *g, int milliseconds) {
+    while (milliseconds > 0) {
+        
+        //Time remaining
+        int step = 2000 - g->drift_ms;
+
+        if (milliseconds < step) {
+            step = milliseconds;
+        }
+
+        //Count down searching time
+        if (g->search_ms > step) {
+            g->search_ms -= step;
+        } else {
+            g->search_ms = 0;
+        }
+
+        //Add to drift time
+        g->drift_ms += step;
+
+        milliseconds -= step;
+
+        if (IsReadytoDrift(g)) {
+
+            g->drift_ms -= 2000;
+
+            drift(g);
         }
     }
 }
