@@ -13,6 +13,12 @@ class Engine:
         self.lib.rt_count.argtypes = [C.c_void_p, C.c_int]
         self.lib.rt_count.restype = C.c_int
 
+        self.lib.get_crash_row.argtypes = [C.c_void_p]
+        self.lib.get_crash_row.restype = C.c_int
+
+        self.lib.get_crash_col.argtypes = [C.c_void_p]
+        self.lib.get_crash_col.restype = C.c_int
+
         self.lib.rt_free.argtypes = [C.c_void_p]
         self.lib.rt_free.restype = None
 
@@ -40,6 +46,14 @@ class Engine:
         # Call Function rt_count()
         # 0 Drifting; 1 Rescued; 2 Lost
         return self.lib.rt_count(self.handle, state)
+
+    def crash_row(self):
+        # Call function get_crash_row
+        return self.lib.get_crash_row(self.handle)
+
+    def crash_col(self):
+        # Call function get_crash_col
+        return self.lib.get_crash_col(self.handle)
 
     def square_color(self, row, col):
         # Call function square_color
