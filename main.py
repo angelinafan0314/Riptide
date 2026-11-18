@@ -21,6 +21,9 @@ GRID_Y = 145
 
 engine = Engine()
 
+current = engine.get_current()
+current_names = ["Up", "Right", "Down", "Left"]
+
 crash_row = engine.get_crash_row()
 crash_col = engine.get_crash_col()
 
@@ -99,6 +102,11 @@ while running:
                     (marker_x, marker_y - 5),
                     (marker_x, marker_y + 5), 3
                 )
+
+    #Current Direction
+    current_text = f"Current: {current_names[current]}"
+    current_label = status_font.render(current_text, True, "#ffc76b")
+    screen.blit(current_label, (650, 320))
 
     drifting = engine.count(0)
     rescued = engine.count(1)
