@@ -9,6 +9,7 @@ pg.display.set_caption("Riptide - Ocean Rescue")
 
 clock = pg.time.Clock()
 font = pg.font.Font(None, 72)
+status_font = pg.font.Font(None, 30) #Survivor Status
 running = True
 
 GRID_SIZE = 12
@@ -78,6 +79,21 @@ while running:
             #Red Mark
             if state == 2:
                 pg.draw.circle(screen, "#f16c75", rect.center, 9)
+
+    drifting = engine.count(0)
+    rescued = engine.count(1)
+    lost = engine.count(2)
+
+    #Survivor counts
+    counts = [
+        f"Drifting: {drifting}",
+        f"Rescued: {rescued}",
+        f"Lost: {lost}"
+    ]
+
+    for index, text in enumerate(counts):
+        label = status_font.render(text, True, "#e9f2f5")
+        screen.blit(label, (650, 180 + index * 40))
 
     pg.display.flip()
 
