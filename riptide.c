@@ -51,6 +51,11 @@ API int rt_count(Game *g, int state) {
     return n;
 }
 
+//Get current direction
+API int get_current(Game *g) {
+    return g->current;
+}
+
 //Get crash location
 API int get_crash_row(Game *g) {
     return g->crash_r;
