@@ -17,7 +17,7 @@ typedef struct {
     int rescued[N][N];
     int lost[N][N]; //last in-bounds square
     int crash_r, crash_c, current; //row, column, direction
-    int search_r, search_c, search_ms, drift_ms;
+    int search_r, search_c, search_ms, drift_ms; //search 0.2s (200ms), drift 2s (2000ms)
     uint32_t rng; //random generator
 } Game;
 
@@ -164,6 +164,11 @@ API int IsReadytoSearch(Game *g, int row, int col) {
     rescue(g);
 
     return 1;
+}
+
+API int IsReadytoDrift(Game *g){
+    //2000 milliseconds
+    return g->drift_ms >= 2000;
 }
 
 //Elapsed milliseconds sent by Python
