@@ -144,11 +144,6 @@ while running:
                 )
                 screen.blit(loss_label, loss_position)
 
-    #Current Direction
-    current_text = f"Current: {current_names[current]}"
-    current_label = status_font.render(current_text, True, "#ffc76b")
-    screen.blit(current_label, (650, 320))
-
     drifting = engine.count(0)
     rescued = engine.count(1)
     lost = engine.count(2)
@@ -159,6 +154,29 @@ while running:
         f"Rescued: {rescued}",
         f"Lost: {lost}"
     ]
+
+
+    #Progress bar
+    for index in range(8):
+        #Rescued survivors - left
+        if index < rescued:
+            segment_color = "#42d6a4"
+
+        #Lost survivors - right
+        elif index >= 8 - lost:
+            segment_color = "#f16c75"
+
+        #Drifting survivors - middle
+        else:
+            segment_color = "#657888"
+
+        segment = pg.Rect(650 + index * 38, 380, 33, 24)
+        pg.draw.rect(screen, segment_color, segment)
+
+    #Current Direction
+    current_text = f"Current: {current_names[current]}"
+    current_label = status_font.render(current_text, True, "#ffc76b")
+    screen.blit(current_label, (650, 320))
 
     for index, text in enumerate(counts):
         label = status_font.render(text, True, "#e9f2f5")
