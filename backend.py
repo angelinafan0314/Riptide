@@ -13,6 +13,9 @@ class Engine:
         self.lib.rt_count.argtypes = [C.c_void_p, C.c_int]
         self.lib.rt_count.restype = C.c_int
 
+        self.lib.get_current.argtypes = [C.c_void_p]
+        self.lib.get_current.restype = C.c_int
+
         self.lib.get_crash_row.argtypes = [C.c_void_p]
         self.lib.get_crash_row.restype = C.c_int
 
@@ -47,6 +50,11 @@ class Engine:
         # 0 Drifting; 1 Rescued; 2 Lost
         return self.lib.rt_count(self.handle, state)
 
+    def get_current(self):
+        # Call function get_current
+        # 0 up, 1 right, 2 down, 3 left.
+        return self.lib.get_current(self.handle)
+
     def get_crash_row(self):
         # Call function get_crash_row
         return self.lib.get_crash_row(self.handle)
@@ -57,7 +65,7 @@ class Engine:
 
     def square_color(self, row, col):
         # Call function square_color
-        # 0 = ocean, 1 Searching; 2 Rescued; -1 Outside
+        # 0 ocean, 1 Searching; 2 Rescued; -1 Outside
         return self.lib.square_color(self.handle, row, col)
 
     def IsReadytoSearch(self, row, col):
