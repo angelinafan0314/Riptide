@@ -119,7 +119,6 @@ while running:
                 marker_x = rect.x + 10
                 marker_y = rect.y + 10
 
-                # Draw the horizontal and vertical lines of the cross.
                 pg.draw.line(
                     screen, "#ffc76b",
                     (marker_x - 5, marker_y),
@@ -130,6 +129,20 @@ while running:
                     (marker_x, marker_y - 5),
                     (marker_x, marker_y + 5), 3
                 )
+            
+            #Show Lost Survivors
+            lost_here = engine.get_lost_survivors(row, col)
+
+            if lost_here > 0:
+                loss_label = grid_font.render(
+                    f"x{lost_here}", True, "#f16c75"
+                )
+
+                #Display lost count
+                loss_position = loss_label.get_rect(
+                    bottomright=(rect.right - 3, rect.bottom - 3)
+                )
+                screen.blit(loss_label, loss_position)
 
     #Current Direction
     current_text = f"Current: {current_names[current]}"
