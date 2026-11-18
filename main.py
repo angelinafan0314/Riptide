@@ -10,6 +10,7 @@ pg.display.set_caption("Riptide - Ocean Rescue")
 clock = pg.time.Clock()
 font = pg.font.Font(None, 72)
 status_font = pg.font.Font(None, 30) #Survivor Status
+grid_font = pg.font.Font(None, 22) #Grid Labels
 running = True
 
 GRID_SIZE = 12
@@ -50,7 +51,34 @@ while running:
     screen.fill("#081827")
 
     title = font.render("RIPTIDE", True, "#ffc76b")
-    screen.blit(title, (90, 105))
+    screen.blit(title, (90, 45))
+
+    #Grid Labels
+    for index in range(GRID_SIZE):
+
+        #Column
+        column_label = grid_font.render(
+            chr(ord("A") + index), True, "#e9f2f5"
+        )
+        column_position = column_label.get_rect(
+            center=(
+                GRID_X + index * CELL_SIZE + CELL_SIZE // 2,
+                GRID_Y - 14
+            )
+        )
+        screen.blit(column_label, column_position)
+
+        #Row
+        row_label = grid_font.render(
+            str(index + 1), True, "#e9f2f5"
+        )
+        row_position = row_label.get_rect(
+            center=(
+                GRID_X - 20,
+                GRID_Y + index * CELL_SIZE + CELL_SIZE // 2
+            )
+        )
+        screen.blit(row_label, row_position)
 
     #Ocean Grid
     for row in range(GRID_SIZE):
