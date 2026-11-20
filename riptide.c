@@ -51,6 +51,10 @@ API int rt_count(Game *g, int state) {
     return n;
 }
 
+API int IsGameOver(Game *g) {
+    return rt_count(g, 0) == 0; //no more survivors drifting
+}
+
 //Get current direction
 API int get_current(Game *g) {
     return g->current;
@@ -239,17 +243,20 @@ API int square_color(Game *g, int row, int col) {
     return 0;
 }
 
-// Each bit identifies a survivor rescued in this square.
-API unsigned int rescued_survivor_mask(Game *g, int row, int col) {
-    unsigned int mask = 0;
+//Survivor ID
+API unsigned int rescued_survivor_ID(Game *g, int row, int col) {
+    unsigned int rescued_ID = 0;
     if (!IsInside(row, col)) return 0;
     for (int id = 0; id < COUNT; id++) {
         const Survivor *person = &g->people[id];
-        if (person->state == 1 && person->row == row && person->col == col) {
-            mask |= 1u << id;
+        if (person->state == 1 && 
+            person->row == row && 
+            person->col == col) {
+                
+            rescued_ID |= 1u << id;
         }
     }
-    return mask;
+    return rescued_ID;
 }
 
 //Lost survivors
