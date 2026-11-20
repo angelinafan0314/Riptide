@@ -56,7 +56,7 @@ asset_dir = Path(__file__).resolve().parent / "assets"
 
 survivor = pg.image.load(str(asset_dir / "Survivors.png")).convert_alpha() #Survivors icon
 plane_icons = load_icons(asset_dir / "Plane_L.png", CELL_SIZE * 2 - 8) #Plane icon
-lost_icons = load_icons(asset_dir / "Lost.png", 20) #Lost icon
+lost_icons = load_icons(asset_dir / "Lost.png", 32) #Lost icon
 
 #Center Survivor Icons
 survivor_icons = {size: [] for size in (14, 20, 36)}
@@ -135,6 +135,7 @@ while running:
                 engine.IsReadytoSearch(clicked_row, clicked_col)
 
     screen.fill("#081827")
+    lost_drawings = []
 
     title = font.render("RIPTIDE", True, "#ffc76b")
     screen.blit(title, (90, 45))
@@ -238,23 +239,43 @@ while running:
             lost_here = engine.get_lost_survivors(row, col)
 
             if lost_here > 0:
-                loss_label = grid_font.render(
-                    f"x{lost_here}", True, "#f16c75"
-                )
-
-                #Get lost icon
                 square = (row, col)
-                if square not in lost_square_icons:
-                    lost_square_icons[square] = random.choice(lost_icons)
-                    
-                lost_icon = lost_square_icons[square]
-                screen.blit(lost_icon, (rect.x + 3, rect.y + 3))
 
-                #Display lost count
-                loss_position = loss_label.get_rect(
-                    bottomright=(rect.right - 3, rect.bottom - 3)
-                )
-                screen.blit(loss_label, loss_position)
+                if square not in lost_square_icons:
+                    lost_square_icons[square] = []
+
+                while len(lost_square_icons[square]) < lost_here:
+                    lost_square_icons[square].append(random.choice(lost_icons))
+
+                #In 1 Square
+                if lost_here == 1:
+                    columns, size = 1, 32
+                elif lost_here <= 4:
+                    columns, size = 2, 26
+                else:
+                    columns, size = 3, 20
+
+                for index, icon in enumerate(lost_square_icons[square]):
+
+                    scale = size / max(icon.get_size())
+                    dimensions = (
+                        max(1, round(icon.get_width() * scale)),
+                        max(1, round(icon.get_height() * scale))
+                    )
+                    display_icon = pg.transform.scale(icon, dimensions)
+
+                    icon_row, icon_col = divmod(index, columns)
+                    icon_x = rect.x + 3 + icon_col * (size + 1)
+                    icon_y = rect.y + 3 + icon_row * (size + 1)
+
+                    if lost_here == 3 and index == 2:
+                        icon_x = rect.x + 3 + (size + 1) // 2
+
+                    position = (icon_x, icon_y)
+                    lost_drawings.append((display_icon, position))
+
+    for icon, position in lost_drawings:
+        screen.blit(icon, position)
 
     drifting = engine.count(0)
     rescued = engine.count(1)
