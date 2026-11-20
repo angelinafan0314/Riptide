@@ -32,6 +32,9 @@ class Engine:
         self.lib.square_color.argtypes = [C.c_void_p, C.c_int, C.c_int]
         self.lib.square_color.restype = C.c_int
 
+        self.lib.rescued_survivor_ID.argtypes = [C.c_void_p, C.c_int, C.c_int]
+        self.lib.rescued_survivor_ID.restype = C.c_uint
+
         self.lib.get_lost_survivors.argtypes = [C.c_void_p, C.c_int, C.c_int]
         self.lib.get_lost_survivors.restype = C.c_int
 
@@ -70,6 +73,20 @@ class Engine:
         # Call function square_color
         # 0 ocean, 1 Searching; 2 Rescued; -1 Outside
         return self.lib.square_color(self.handle, row, col)
+
+    def rescued_survivor_ids(self, row, col):
+        # Call function rescued_survivor_ID
+        rescued_ID = self.lib.rescued_survivor_ID(
+            self.handle, row, col
+        )
+
+        # Collect IDs 
+        survivor_ids = []
+        for id in range(8):
+            if rescued_ID & (1 << id):
+                survivor_ids.append(id)
+
+        return survivor_ids
 
     def get_lost_survivors(self, row, col):
         # Call function get_lost_survivors
