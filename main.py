@@ -33,6 +33,88 @@ def load_icons(path, icon_size):
 
     return icons
 
+#Show lost Icons on Edge
+def lost_icon_layout(square, count, direction, label_rects):
+
+    size = 16 if count <= 4 else 12
+    pitch = size + 2
+
+    if count == 1:
+        offsets = [(0, 0)]
+
+    elif count == 2:
+        offsets = [(-0.5, 0), (0.5, 0)]
+
+    elif count == 3:
+        if direction == 0:
+            #Top Edge
+            offsets = [(0, 0), (-0.5, 1), (0.5, 1)]
+        elif direction == 2:
+            #Bottom Edge
+            offsets = [(-0.5, 0), (0.5, 0), (0, -1)]
+        elif direction == 3:
+            #Left Edge
+            offsets = [(-0.5, 0), (0.5, 0), (0, 1)]
+        else:
+            #Right Edge
+            offsets = [(-0.5, 0), (0.5, 0), (0.5, -1)]
+
+    elif count == 4:
+        offsets = [
+                    (-0.5, 0), (0.5, 0),
+                    (-0.5, 1), (0.5, 1)
+        ]
+
+    elif count == 5:
+        offsets = [
+                    (-1, 0), (1, 0),
+                    (-1, 2), (1, 2),
+                    (0, 1)
+        ]
+
+    else:
+        offsets = []
+        for index in range(count):
+            row, col = divmod(index, 3)
+            row_count = min(3, count - row * 3)
+            offsets.append((col - (row_count - 1) / 2, row))
+
+    positions = []
+
+    for along, inward in offsets:
+        if direction == 0:
+            center = (
+                        square.centerx + along * pitch,
+                        square.top + inward * pitch
+            )
+        elif direction == 2:
+            center = (
+                        square.centerx + along * pitch,
+                        square.bottom - inward * pitch
+            )
+        elif direction == 3:
+            center = (
+                        square.left + inward * pitch,
+                        square.centery + along * pitch
+            )
+        else:
+            center = (
+                        square.right - inward * pitch,
+                        square.centery + along * pitch
+            )
+
+        icon_rect = pg.Rect(0, 0, size, size)
+        icon_rect.center = (round(center[0]), round(center[1]))
+
+        #Shift Icon if Overlap with Label
+        for label in label_rects:
+            if icon_rect.colliderect(label.inflate(2, 2)):
+                icon_rect.top = label.bottom + 2
+
+        positions.append(icon_rect)
+
+    return size, positions
+
 pg.init()
 
 screen = pg.display.set_mode((1024, 768))
@@ -136,6 +218,11 @@ while running:
 
     screen.fill("#081827")
     lost_drawings = []
+    rescued_drawings = []
+
+    label_rects = []
+
+    plane_overlaps_rescue = False
 
     title = font.render("RIPTIDE", True, "#ffc76b")
     screen.blit(title, (90, 45))
@@ -144,28 +231,30 @@ while running:
     for index in range(GRID_SIZE):
 
         #Column
-        column_label = grid_font.render(
-            chr(ord("A") + index), True, "#e9f2f5"
-        )
+        column_label = grid_font.render(chr(ord("A") + index), True, "#e9f2f5")
+
         column_position = column_label.get_rect(
             center=(
-                GRID_X + index * CELL_SIZE + CELL_SIZE // 2,
-                GRID_Y - 14
+                    GRID_X + index * CELL_SIZE + CELL_SIZE // 2,
+                    GRID_Y - 14
             )
         )
         screen.blit(column_label, column_position)
 
+        label_rects.append(column_position) 
+
         #Row
-        row_label = grid_font.render(
-            str(index + 1), True, "#e9f2f5"
-        )
+        row_label = grid_font.render(str(index + 1), True, "#e9f2f5")
+
         row_position = row_label.get_rect(
-            center=(
-                GRID_X - 20,
-                GRID_Y + index * CELL_SIZE + CELL_SIZE // 2
-            )
-        )
+                                            center=(
+                                                    GRID_X - 20,
+                                                    GRID_Y + index * CELL_SIZE + CELL_SIZE // 2
+                                            )
+        )       
+
         screen.blit(row_label, row_position)
+        label_rects.append(row_position)
 
     #Ocean Grid
     for row in range(GRID_SIZE):
@@ -186,7 +275,7 @@ while running:
 
             #Clicked Color
             #Gray
-            if state == 1 or state == 2:
+            if state == 1:
                 color = "#83929d"
 
             #Ocean Square
@@ -197,17 +286,8 @@ while running:
             pg.draw.rect(screen, "#050f18", rect, 1)
 
             #Plane Icon
-            plane_part = rect.clip(plane_rect)
-
-            if plane_part.width > 0 and plane_part.height > 0:
-                source_area = pg.Rect(
-                                        plane_part.x - plane_rect.x,
-                                        plane_part.y - plane_rect.y,
-                                        plane_part.width,
-                                        plane_part.height
-                )
-
-                screen.blit(plane_icon, plane_part.topleft, source_area)
+            if state == 2 and rect.colliderect(plane_rect):
+                plane_overlaps_rescue = True
 
             #Survivor Icons
             if state == 2:
@@ -233,48 +313,63 @@ while running:
                               rect.centery + icon_row * pitch - (rows - 1) * pitch // 2,
                     )
                     icon = survivor_icons[size][survivor_id]
-                    screen.blit(icon, icon.get_rect(center=center))
-            
-            #Show Lost Survivors
-            lost_here = engine.get_lost_survivors(row, col)
 
-            if lost_here > 0:
-                square = (row, col)
+                    rescued_drawings.append((icon, icon.get_rect(center=center)))
+
+            #Show Lost Survivors
+            exit_directions = []
+            if row == 0:
+                exit_directions.append(0)
+
+            if col == GRID_SIZE - 1:
+                exit_directions.append(1)
+
+            if row == GRID_SIZE - 1:
+                exit_directions.append(2)
+
+            if col == 0:
+                exit_directions.append(3)
+
+            for direction in exit_directions:
+
+                lost_here = engine.get_lost_direction(row, col, direction)
+
+                if lost_here <= 0:
+                    continue
+
+                square = (row, col, direction)
 
                 if square not in lost_square_icons:
                     lost_square_icons[square] = []
 
                 while len(lost_square_icons[square]) < lost_here:
-                    lost_square_icons[square].append(random.choice(lost_icons))
+                    lost_square_icons[square].append(
+                        random.choice(lost_icons)
+                    )
 
-                #In 1 Square
-                if lost_here == 1:
-                    columns, size = 1, 32
-                elif lost_here <= 4:
-                    columns, size = 2, 26
-                else:
-                    columns, size = 3, 20
+                size, positions = lost_icon_layout(
+                    rect, lost_here, direction, label_rects
+                )
 
-                for index, icon in enumerate(lost_square_icons[square]):
-
+                for icon, position in zip(
+                    lost_square_icons[square], positions
+                ):
                     scale = size / max(icon.get_size())
                     dimensions = (
-                        max(1, round(icon.get_width() * scale)),
-                        max(1, round(icon.get_height() * scale))
+                                    max(1, round(icon.get_width() * scale)),
+                                    max(1, round(icon.get_height() * scale))
                     )
                     display_icon = pg.transform.scale(icon, dimensions)
 
-                    icon_row, icon_col = divmod(index, columns)
-                    icon_x = rect.x + 3 + icon_col * (size + 1)
-                    icon_y = rect.y + 3 + icon_row * (size + 1)
+                    lost_drawings.append((display_icon, position.topleft))
 
-                    if lost_here == 3 and index == 2:
-                        icon_x = rect.x + 3 + (size + 1) // 2
-
-                    position = (icon_x, icon_y)
-                    lost_drawings.append((display_icon, position))
+    plane_icon.set_alpha(180 if plane_overlaps_rescue else 255)
+    screen.blit(plane_icon, plane_rect)
 
     for icon, position in lost_drawings:
+        screen.blit(icon, position)
+
+    for icon, position in rescued_drawings:
         screen.blit(icon, position)
 
     drifting = engine.count(0)
