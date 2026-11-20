@@ -58,7 +58,7 @@ survivor = pg.image.load(str(asset_dir / "Survivors.png")).convert_alpha() #Surv
 plane_icons = load_icons(asset_dir / "Plane_L.png", CELL_SIZE * 2 - 8) #Plane icon
 lost_icons = load_icons(asset_dir / "Lost.png", 20) #Lost icon
 
-#Center Survivor icons
+#Center Survivor Icons
 survivor_icons = {size: [] for size in (14, 20, 36)}
 for survivor_id in range(8):
     row, col = divmod(survivor_id, 3)
@@ -80,20 +80,37 @@ current_names = ["Up", "Right", "Down", "Left"]
 crash_row = engine.get_crash_row()
 crash_col = engine.get_crash_col()
 
-plane_icon = random.choice(plane_icons);
+#Get Plane Icon
+plane_icon = random.choice(plane_icons)
 
-#Within 2 rows/columns of crash position
-plane_row = min(crash_row, GRID_SIZE - 2)
-plane_col = min(crash_col, GRID_SIZE - 2)
+#Get Random Angle
+plane_icon = pg.transform.rotate(plane_icon, random.randrange(360))
 
-plane_area = pg.Rect(
-                      GRID_X + plane_col * CELL_SIZE,
-                      GRID_Y + plane_row * CELL_SIZE,
-                      CELL_SIZE * 2,
-                      CELL_SIZE * 2
+crash_center = (
+                GRID_X + crash_col * CELL_SIZE + CELL_SIZE // 2,
+                GRID_Y + crash_row * CELL_SIZE + CELL_SIZE // 2
+)
+plane_rect = plane_icon.get_rect(center=crash_center)
+
+#Check Plane Inside the Grid
+ocean_area = pg.Rect(
+    GRID_X, GRID_Y,
+    GRID_SIZE * CELL_SIZE,
+    GRID_SIZE * CELL_SIZE
 )
 
-plane_rect = plane_icon.get_rect(center=plane_area.center)
+#Move Plane Inward
+while plane_rect.left < ocean_area.left:
+    plane_rect.x += CELL_SIZE
+
+while plane_rect.right > ocean_area.right:
+    plane_rect.x -= CELL_SIZE
+
+while plane_rect.top < ocean_area.top:
+    plane_rect.y += CELL_SIZE
+
+while plane_rect.bottom > ocean_area.bottom:
+    plane_rect.y -= CELL_SIZE
 
 lost_square_icons = {}
 
@@ -216,22 +233,6 @@ while running:
                     )
                     icon = survivor_icons[size][survivor_id]
                     screen.blit(icon, icon.get_rect(center=center))
-
-            #Crash square
-            if row == crash_row and col == crash_col:
-                marker_x = rect.x + 10
-                marker_y = rect.y + 10
-
-                pg.draw.line(
-                    screen, "#ffc76b",
-                    (marker_x - 5, marker_y),
-                    (marker_x + 5, marker_y), 3
-                )
-                pg.draw.line(
-                    screen, "#ffc76b",
-                    (marker_x, marker_y - 5),
-                    (marker_x, marker_y + 5), 3
-                )
             
             #Show Lost Survivors
             lost_here = engine.get_lost_survivors(row, col)
