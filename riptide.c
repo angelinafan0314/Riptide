@@ -56,6 +56,23 @@ API int IsGameOver(Game *g) {
     return rt_count(g, 0) == 0; //no more survivors drifting
 }
 
+//Stars rating: 0 ☆☆☆, 1/3 ★☆☆, 2/3 = ★★☆, 3 = ★★★
+API int get_stars(Game *g) {
+
+    int rescued = rt_count(g, 1);
+
+    if (rescued == COUNT) {
+        return 3;
+    }
+    else if (rescued * 3 > COUNT * 2) {
+        return 2;
+    }
+    else if (rescued * 3 > COUNT) {
+        return 1;
+    }
+    return 0;
+}
+
 //Get current direction
 API int get_current(Game *g) {
     return g->current;
