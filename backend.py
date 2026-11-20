@@ -16,6 +16,9 @@ class Engine:
         self.lib.IsGameOver.argtypes = [C.c_void_p]
         self.lib.IsGameOver.restype = C.c_int
 
+        self.lib.get_stars.argtypes = [C.c_void_p]
+        self.lib.get_stars.restype = C.c_int
+
         self.lib.get_current.argtypes = [C.c_void_p]
         self.lib.get_current.restype = C.c_int
 
@@ -65,6 +68,10 @@ class Engine:
     def IsGameOver(self):
         # Call function IsGameOver
         return bool(self.lib.IsGameOver(self.handle)) #True All Rescued or Lost
+
+    def get_stars(self):
+        # Call function get_stars
+        return self.lib.get_stars(self.handle)
 
     def get_current(self):
         # Call function get_current
