@@ -13,6 +13,9 @@ class Engine:
         self.lib.rt_count.argtypes = [C.c_void_p, C.c_int]
         self.lib.rt_count.restype = C.c_int
 
+        self.lib.IsGameOver.argtypes = [C.c_void_p]
+        self.lib.IsGameOver.restype = C.c_int
+
         self.lib.get_current.argtypes = [C.c_void_p]
         self.lib.get_current.restype = C.c_int
 
@@ -59,6 +62,10 @@ class Engine:
         # 0 Drifting; 1 Rescued; 2 Lost
         return self.lib.rt_count(self.handle, state)
 
+    def IsGameOver(self):
+        # Call function IsGameOver
+        return bool(self.lib.IsGameOver(self.handle)) #True All Rescued or Lost
+
     def get_current(self):
         # Call function get_current
         # 0 up, 1 right, 2 down, 3 left.
@@ -79,9 +86,7 @@ class Engine:
 
     def rescued_survivor_ids(self, row, col):
         # Call function rescued_survivor_ID
-        rescued_ID = self.lib.rescued_survivor_ID(
-            self.handle, row, col
-        )
+        rescued_ID = self.lib.rescued_survivor_ID(self.handle, row, col)
 
         # Collect IDs 
         survivor_ids = []
