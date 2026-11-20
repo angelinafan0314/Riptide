@@ -5,7 +5,7 @@ from pathlib import Path
 from backend import Engine
 
 def load_icons(path, icon_size):
-    # Load a sprite sheet containing two rows and two columns.
+
     sheet = pg.image.load(str(path)).convert_alpha()
     tile_width = sheet.get_width() // 2
     tile_height = sheet.get_height() // 2
@@ -14,7 +14,6 @@ def load_icons(path, icon_size):
     for index in range(4):
         row, col = divmod(index, 2)
 
-        # Get one picture from the sheet.
         tile = sheet.subsurface((
             col * tile_width,
             row * tile_height,
@@ -22,10 +21,8 @@ def load_icons(path, icon_size):
             tile_height
         ))
 
-        # Remove transparent space around the picture.
         artwork = tile.subsurface(tile.get_bounding_rect())
 
-        # Resize the picture while preserving its proportions.
         scale = icon_size / max(artwork.get_size())
         dimensions = (
             max(1, round(artwork.get_width() * scale)),
@@ -79,8 +76,26 @@ engine = Engine()
 current = engine.get_current()
 current_names = ["Up", "Right", "Down", "Left"]
 
+#Get Crash Position
 crash_row = engine.get_crash_row()
 crash_col = engine.get_crash_col()
+
+plane_icon = random.choice(plane_icons);
+
+#Within 2 rows/columns of crash position
+plane_row = min(crash_row, GRID_SIZE - 2)
+plane_col = min(crash_col, GRID_SIZE - 2)
+
+plane_area = pg.Rect(
+                      GRID_X + plane_col * CELL_SIZE,
+                      GRID_Y + plane_row * CELL_SIZE,
+                      CELL_SIZE * 2,
+                      CELL_SIZE * 2
+)
+
+plane_rect = plane_icon.get_rect(center=plane_area.center)
+
+lost_square_icons = {}
 
 while running:
 
@@ -163,6 +178,19 @@ while running:
             #Black
             pg.draw.rect(screen, "#050f18", rect, 1)
 
+            #Plane Icon
+            plane_part = rect.clip(plane_rect)
+
+            if plane_part.width > 0 and plane_part.height > 0:
+                source_area = pg.Rect(
+                                        plane_part.x - plane_rect.x,
+                                        plane_part.y - plane_rect.y,
+                                        plane_part.width,
+                                        plane_part.height
+                )
+
+                screen.blit(plane_icon, plane_part.topleft, source_area)
+
             #Survivor Icons
             if state == 2:
                 rescued_ids = engine.rescued_survivor_ids(row, col)
@@ -212,6 +240,14 @@ while running:
                 loss_label = grid_font.render(
                     f"x{lost_here}", True, "#f16c75"
                 )
+
+                #Get lost icon
+                square = (row, col)
+                if square not in lost_square_icons:
+                    lost_square_icons[square] = random.choice(lost_icons)
+                    
+                lost_icon = lost_square_icons[square]
+                screen.blit(lost_icon, (rect.x + 3, rect.y + 3))
 
                 #Display lost count
                 loss_position = loss_label.get_rect(
