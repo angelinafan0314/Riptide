@@ -61,17 +61,10 @@ def lost_icon_layout(square, count, direction, label_rects):
             offsets = [(-0.5, 0), (0.5, 0), (0.5, -1)]
 
     elif count == 4:
-        offsets = [
-                    (-0.5, 0), (0.5, 0),
-                    (-0.5, 1), (0.5, 1)
-        ]
+        offsets = [(-0.5, 0), (0.5, 0), (-0.5, 1), (0.5, 1)]
 
     elif count == 5:
-        offsets = [
-                    (-1, 0), (1, 0),
-                    (-1, 2), (1, 2),
-                    (0, 1)
-        ]
+        offsets = [(-1, 0), (1, 0), (-1, 2), (1, 2), (0, 1)]
 
     else:
         offsets = []
@@ -116,6 +109,52 @@ def lost_icon_layout(square, count, direction, label_rects):
 
     return size, positions
 
+#Start Round
+def start_round():
+    new_engine = Engine()
+    new_current = new_engine.get_current()
+    
+    #Get Crash Position
+    crash_row = new_engine.get_crash_row()
+    crash_col = new_engine.get_crash_col()
+
+    #Get Plane Icon & Random Angle
+    new_plane = random.choice(plane_icons)
+    new_plane = pg.transform.rotate(new_plane, random.randrange(360))
+
+    crash_center = (
+                    GRID_X + crash_col * CELL_SIZE + CELL_SIZE // 2,
+                    GRID_Y + crash_row * CELL_SIZE + CELL_SIZE // 2
+    )
+    new_plane_rect = new_plane.get_rect(center=crash_center)
+
+    #Check Plane Inside the Grid
+    while new_plane_rect.left < ocean_area.left:
+        new_plane_rect.x += CELL_SIZE
+    while new_plane_rect.right > ocean_area.right:
+        new_plane_rect.x -= CELL_SIZE
+    while new_plane_rect.top < ocean_area.top:
+        new_plane_rect.y += CELL_SIZE
+    while new_plane_rect.bottom > ocean_area.bottom:
+        new_plane_rect.y -= CELL_SIZE
+
+    #Wave
+    new_waves = []
+    for wave_row in range(wave_rows):
+        for wave_col in range(wave_columns):
+            new_waves.append({
+                "x": (wave_col + random.uniform(0.2, 0.8)) * zone_width,
+                "y": (wave_row + random.uniform(0.2, 0.8)) * zone_height,
+                "length": random.randint(32, 55),
+                "alpha": random.randint(130, 180),
+                "amplitude": random.uniform(2.5, 3.5),
+                "frequency": random.choice([1.5, 2.0]),
+                "phase": random.uniform(0, math.pi * 2),
+                "width": random.choice([1, 2])
+            })
+
+    return new_engine, new_current, new_plane, new_plane_rect, new_waves
+
 pg.init()
 
 screen = pg.display.set_mode((1024, 768))
@@ -155,84 +194,23 @@ for survivor_id in range(8):
         dimensions = (round(width * scale), round(height * scale))
         icons.append(pg.transform.scale(artwork, dimensions))
 
-engine = Engine()
+#Current Direction
+current_direction = ["Up", "Right", "Down", "Left"]
+direction_vectors = [(0, -1), (1, 0), (0, 1), (-1, 0)]
 
-current = engine.get_current()
-current_names = ["Up", "Right", "Down", "Left"]
-
-#Wave
 GRID_W = GRID_SIZE * CELL_SIZE
 GRID_H = GRID_SIZE * CELL_SIZE
+ocean_area = pg.Rect(GRID_X, GRID_Y, GRID_W, GRID_H)
 wave_surface = pg.Surface((GRID_W, GRID_H), pg.SRCALPHA)
 
-direction_vectors = [
-                        (0, -1), #Up
-                        (1, 0), #Right
-                        (0, 1), #Down
-                        (-1, 0) #Left
-]
-wave_dx, wave_dy = direction_vectors[current]
-
-wave_px, wave_py = -wave_dy, wave_dx
-
-WAVE_SPEED = 36.0  #Pixels/second
-
+WAVE_SPEED = 36.0 #Pixels/Second
 wave_columns = 4
 wave_rows = 5
 zone_width = GRID_W / wave_columns
 zone_height = GRID_H / wave_rows
 
-waves = []
-
-for wave_row in range(wave_rows):
-    for wave_col in range(wave_columns):
-        waves.append({
-                    "x": (wave_col + random.uniform(0.2, 0.8)) * zone_width,
-                    "y": (wave_row + random.uniform(0.2, 0.8)) * zone_height,
-                    "length": random.randint(32, 55),
-                    "alpha": random.randint(130, 180),
-                    "amplitude": random.uniform(2.5, 3.5),
-                    "frequency": random.choice([1.5, 2.0]),
-                    "phase": random.uniform(0, math.pi * 2),
-                    "width": random.choice([1, 2])
-        })
-
-#Get Crash Position
-crash_row = engine.get_crash_row()
-crash_col = engine.get_crash_col()
-
-#Get Plane Icon
-plane_icon = random.choice(plane_icons)
-
-#Get Random Angle
-plane_icon = pg.transform.rotate(plane_icon, random.randrange(360))
-
-crash_center = (
-                GRID_X + crash_col * CELL_SIZE + CELL_SIZE // 2,
-                GRID_Y + crash_row * CELL_SIZE + CELL_SIZE // 2
-)
-plane_rect = plane_icon.get_rect(center=crash_center)
-
-#Check Plane Inside the Grid
-ocean_area = pg.Rect(
-    GRID_X, GRID_Y,
-    GRID_SIZE * CELL_SIZE,
-    GRID_SIZE * CELL_SIZE
-)
-
-#Move Plane Inward
-while plane_rect.left < ocean_area.left:
-    plane_rect.x += CELL_SIZE
-
-while plane_rect.right > ocean_area.right:
-    plane_rect.x -= CELL_SIZE
-
-while plane_rect.top < ocean_area.top:
-    plane_rect.y += CELL_SIZE
-
-while plane_rect.bottom > ocean_area.bottom:
-    plane_rect.y -= CELL_SIZE
-
+#First Round
+engine, current, plane_icon, plane_rect, waves = start_round()
 lost_square_icons = {}
 
 while running:
@@ -249,6 +227,16 @@ while running:
         
         if event.type == pg.QUIT:
             running = False
+        
+        #Press Ctrl + R to Restart
+        if event.type == pg.KEYDOWN and event.key == pg.K_r:
+            new_round = start_round()
+
+            engine.close()
+            engine, current, plane_icon, plane_rect, waves = new_round
+
+            lost_square_icons.clear()
+            game_over = False
 
         #Get Clicked Square
         if event.type == pg.MOUSEBUTTONDOWN and event.button == 1 and not game_over:
@@ -408,6 +396,8 @@ while running:
                     lost_drawings.append((display_icon, position.topleft))
 
     #Wave Movement
+    wave_dx, wave_dy = direction_vectors[current]
+    wave_px, wave_py = -wave_dy, wave_dx
     wave_seconds = milliseconds / 1000.0
 
     if game_over:
@@ -498,7 +488,7 @@ while running:
         pg.draw.rect(screen, segment_color, segment)
 
     #Current Direction
-    current_text = f"Current: {current_names[current]}"
+    current_text = f"Current: {current_direction[current]}"
     current_label = status_font.render(current_text, True, "#ffc76b")
     screen.blit(current_label, (650, 320))
 
