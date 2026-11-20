@@ -15,7 +15,8 @@ typedef struct {
 typedef struct {
     Survivor people[COUNT];
     int rescued[N][N];
-    int lost[N][N]; //last in-bounds square
+    int lost[N][N]; //last in-bounds 
+    int lost_direction_count[N][N][4];
     int crash_r, crash_c, current; //row, column, direction
     int search_r, search_c, search_ms, drift_ms; //search 0.2s (200ms), drift 2s (2000ms)
     uint32_t rng; //random generator
@@ -214,12 +215,14 @@ static void drift(Game *g) {
             //Count loss
             int last_row = s->row - drow[direction];
             int last_col = s->col - dcol[direction];
+
             g->lost[last_row][last_col]++;
+            g->lost_direction_count[last_row][last_col][direction]++;
         }
         //Search square
         else if (g->search_ms > 0 &&
-                 s->row == g->search_r && s->col == g->search_c &&
-                 g->rescued[s->row][s->col] == 0) {
+                  s->row == g->search_r && s->col == g->search_c &&
+                  g->rescued[s->row][s->col] == 0) {
             rescue(g);
         } 
     }
@@ -267,6 +270,15 @@ API int get_lost_survivors(Game *g, int row, int col) {
     }
 
     return g->lost[row][col];
+}
+
+//Lost direction 
+API int get_lost_direction(Game *g, int row, int col, int direction) {
+    if (!IsInside(row, col) || direction < 0 || direction >= 4) {
+        return -1;
+    }
+
+    return g->lost_direction_count[row][col][direction];
 }
 
 API int IsReadytoSearch(Game *g, int row, int col) {
