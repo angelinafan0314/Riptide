@@ -213,12 +213,15 @@ zone_height = GRID_H / wave_rows
 engine, current, plane_icon, plane_rect, waves = start_round()
 lost_square_icons = {}
 
+#Pause 
+paused = False
+
 while running:
 
     milliseconds = clock.tick(60)
 
     #True: All Rescued or Lost
-    if not engine.IsGameOver():
+    if not engine.IsGameOver() and not paused:
         engine.time_update(milliseconds)
 
     game_over = engine.IsGameOver()
@@ -237,9 +240,15 @@ while running:
 
             lost_square_icons.clear()
             game_over = False
+            paused = False
+
+        #Press Space to Pause
+        if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
+            if not game_over:
+                paused = not paused
 
         #Get Clicked Square
-        if event.type == pg.MOUSEBUTTONDOWN and event.button == 1 and not game_over:
+        if event.type == pg.MOUSEBUTTONDOWN and event.button == 1 and not game_over and not paused:
             mouse_x, mouse_y = event.pos
             clicked_col = (mouse_x - GRID_X) // CELL_SIZE
             clicked_row = (mouse_y - GRID_Y) // CELL_SIZE
@@ -400,7 +409,7 @@ while running:
     wave_px, wave_py = -wave_dy, wave_dx
     wave_seconds = milliseconds / 1000.0
 
-    if game_over:
+    if game_over or paused:
         wave_seconds = 0
 
     wave_surface.fill((0, 0, 0, 0))
@@ -508,6 +517,12 @@ while running:
             result_text, True, "#ffc76b"
         )
         screen.blit(result_label, (650, 440))
+
+    if paused and not game_over:
+        pause_label = status_font.render(
+            "Paused - Space to resume", True, "#ffc76b"
+        )
+        screen.blit(pause_label, (650, 480))
 
     pg.display.flip()
 
