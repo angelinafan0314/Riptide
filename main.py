@@ -199,7 +199,12 @@ lost_square_icons = {}
 while running:
 
     milliseconds = clock.tick(60)
-    engine.time_update(milliseconds)
+
+    #True: All Rescued or Lost
+    if not engine.IsGameOver():
+        engine.time_update(milliseconds)
+
+    game_over = engine.IsGameOver()
 
     for event in pg.event.get():
         
@@ -207,7 +212,7 @@ while running:
             running = False
 
         #Get Clicked Square
-        if event.type == pg.MOUSEBUTTONDOWN and event.button == 1:
+        if event.type == pg.MOUSEBUTTONDOWN and event.button == 1 and not game_over:
             mouse_x, mouse_y = event.pos
             clicked_col = (mouse_x - GRID_X) // CELL_SIZE
             clicked_row = (mouse_y - GRID_Y) // CELL_SIZE
@@ -409,6 +414,11 @@ while running:
     for index, text in enumerate(counts):
         label = status_font.render(text, True, "#e9f2f5")
         screen.blit(label, (650, 180 + index * 40))
+
+    if game_over:
+        result_label = status_font.render("Round complete", True, "#ffc76b")
+
+        screen.blit(result_label, (650, 440))
 
     pg.display.flip()
 
