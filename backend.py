@@ -38,6 +38,9 @@ class Engine:
         self.lib.get_lost_survivors.argtypes = [C.c_void_p, C.c_int, C.c_int]
         self.lib.get_lost_survivors.restype = C.c_int
 
+        self.lib.get_lost_direction.argtypes = [C.c_void_p, C.c_int, C.c_int, C.c_int]
+        self.lib.get_lost_direction.restype = C.c_int
+
         self.lib.IsReadytoSearch.argtypes = [C.c_void_p, C.c_int, C.c_int]
         self.lib.IsReadytoSearch.restype = C.c_int
 
@@ -91,6 +94,10 @@ class Engine:
     def get_lost_survivors(self, row, col):
         # Call function get_lost_survivors
         return self.lib.get_lost_survivors(self.handle, row, col)
+
+    def get_lost_direction(self, row, col, direction):
+        # Call function get_lost_direction
+        return self.lib.get_lost_direction(self.handle, row, col, direction)
 
     def IsReadytoSearch(self, row, col):
         # Call function IsReadytoSearch
