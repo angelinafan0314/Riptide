@@ -125,6 +125,7 @@ clock = pg.time.Clock()
 font = pg.font.Font(None, 72)
 status_font = pg.font.Font(None, 30) #Survivor Status
 grid_font = pg.font.Font(None, 22) #Grid Labels
+star_font = pg.font.SysFont("Segoe UI Symbol", 42)
 running = True
 
 GRID_SIZE = 12
@@ -506,8 +507,16 @@ while running:
         screen.blit(label, (650, 180 + index * 40))
 
     if game_over:
-        result_label = status_font.render("Round complete", True, "#ffc76b")
+        stars = engine.get_stars()
 
+        stars = engine.get_stars()
+
+        # Fill earned stars and outline the remaining stars.
+        result_text = "★" * stars + "☆" * (3 - stars)
+
+        result_label = star_font.render(
+            result_text, True, "#ffc76b"
+        )
         screen.blit(result_label, (650, 440))
 
     pg.display.flip()
