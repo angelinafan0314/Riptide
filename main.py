@@ -1,6 +1,7 @@
 import pygame as pg
 
 import random
+import math
 from pathlib import Path
 from backend import Engine
 
@@ -157,6 +158,43 @@ engine = Engine()
 
 current = engine.get_current()
 current_names = ["Up", "Right", "Down", "Left"]
+
+#Wave
+GRID_W = GRID_SIZE * CELL_SIZE
+GRID_H = GRID_SIZE * CELL_SIZE
+wave_surface = pg.Surface((GRID_W, GRID_H), pg.SRCALPHA)
+
+direction_vectors = [
+                        (0, -1), #Up
+                        (1, 0), #Right
+                        (0, 1), #Down
+                        (-1, 0) #Left
+]
+wave_dx, wave_dy = direction_vectors[current]
+
+wave_px, wave_py = -wave_dy, wave_dx
+
+WAVE_SPEED = 36.0  #Pixels/second
+
+wave_columns = 4
+wave_rows = 5
+zone_width = GRID_W / wave_columns
+zone_height = GRID_H / wave_rows
+
+waves = []
+
+for wave_row in range(wave_rows):
+    for wave_col in range(wave_columns):
+        waves.append({
+                    "x": (wave_col + random.uniform(0.2, 0.8)) * zone_width,
+                    "y": (wave_row + random.uniform(0.2, 0.8)) * zone_height,
+                    "length": random.randint(32, 55),
+                    "alpha": random.randint(130, 180),
+                    "amplitude": random.uniform(2.5, 3.5),
+                    "frequency": random.choice([1.5, 2.0]),
+                    "phase": random.uniform(0, math.pi * 2),
+                    "width": random.choice([1, 2])
+        })
 
 #Get Crash Position
 crash_row = engine.get_crash_row()
@@ -367,6 +405,58 @@ while running:
                     display_icon = pg.transform.scale(icon, dimensions)
 
                     lost_drawings.append((display_icon, position.topleft))
+
+    #Wave Movement
+    wave_seconds = milliseconds / 1000.0
+
+    if game_over:
+        wave_seconds = 0
+
+    wave_surface.fill((0, 0, 0, 0))
+
+    for wave in waves:
+        wave["x"] += wave_dx * WAVE_SPEED * wave_seconds
+        wave["y"] += wave_dy * WAVE_SPEED * wave_seconds
+
+        margin = wave["length"]
+        wave["x"] = (
+            (wave["x"] + margin) % (GRID_W + 2 * margin)
+            - margin
+        )
+        wave["y"] = (
+            (wave["y"] + margin) % (GRID_H + 2 * margin)
+            - margin
+        )
+
+        points = []
+        steps = 10
+
+        for point_index in range(steps + 1):
+            fraction = point_index / steps
+            along = (fraction - 0.5) * wave["length"]
+
+            curve = math.sin(
+                fraction * math.pi * 2 * wave["frequency"]
+                + wave["phase"]
+            ) * wave["amplitude"]
+
+            point_x = (
+                wave["x"] + wave_px * along + wave_dx * curve
+            )
+            point_y = (
+                wave["y"] + wave_py * along + wave_dy * curve
+            )
+            points.append((point_x, point_y))
+
+        pg.draw.lines(
+            wave_surface,
+            (255, 255, 255, wave["alpha"]),
+            False,
+            points,
+            wave["width"]
+        )
+
+    screen.blit(wave_surface, (GRID_X, GRID_Y))
 
     plane_icon.set_alpha(180 if plane_overlaps_rescue else 255)
     screen.blit(plane_icon, plane_rect)
