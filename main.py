@@ -1,29 +1,45 @@
 import pygame as pg
 
+import random
 from pathlib import Path
-
 from backend import Engine
+
+def load_icons(path, icon_size):
+    # Load a sprite sheet containing two rows and two columns.
+    sheet = pg.image.load(str(path)).convert_alpha()
+    tile_width = sheet.get_width() // 2
+    tile_height = sheet.get_height() // 2
+    icons = []
+
+    for index in range(4):
+        row, col = divmod(index, 2)
+
+        # Get one picture from the sheet.
+        tile = sheet.subsurface((
+            col * tile_width,
+            row * tile_height,
+            tile_width,
+            tile_height
+        ))
+
+        # Remove transparent space around the picture.
+        artwork = tile.subsurface(tile.get_bounding_rect())
+
+        # Resize the picture while preserving its proportions.
+        scale = icon_size / max(artwork.get_size())
+        dimensions = (
+            max(1, round(artwork.get_width() * scale)),
+            max(1, round(artwork.get_height() * scale))
+        )
+
+        icons.append(pg.transform.scale(artwork, dimensions))
+
+    return icons
 
 pg.init()
 
 screen = pg.display.set_mode((1024, 768))
 pg.display.set_caption("Riptide - Ocean Rescue")
-
-#Survivors icon
-asset_dir = Path(__file__).resolve().parent / "assets"
-sheet = pg.image.load(str(asset_dir / "Survivors.png")).convert_alpha()
-
-# Crop transparency so the visible artwork is centered in its square.
-survivor_icons = {size: [] for size in (14, 20, 36)}
-for survivor_id in range(8):
-    row, col = divmod(survivor_id, 3)
-    tile = sheet.subsurface((col * 32, row * 32, 32, 32))
-    artwork = tile.subsurface(tile.get_bounding_rect())
-    width, height = artwork.get_size()
-    for size, icons in survivor_icons.items():
-        scale = size / max(width, height)
-        dimensions = (round(width * scale), round(height * scale))
-        icons.append(pg.transform.scale(artwork, dimensions))
 
 clock = pg.time.Clock()
 font = pg.font.Font(None, 72)
@@ -37,6 +53,26 @@ CELL_SIZE = 46 #Square's Width and Height in Pixels
 #Grid's Top-Left Position in the Window
 GRID_X = 54
 GRID_Y = 145
+
+#Load Assets
+asset_dir = Path(__file__).resolve().parent / "assets"
+
+survivor = pg.image.load(str(asset_dir / "Survivors.png")).convert_alpha() #Survivors icon
+plane_icons = load_icons(asset_dir / "Plane_L.png", CELL_SIZE * 2 - 8) #Plane icon
+lost_icons = load_icons(asset_dir / "Lost.png", 20) #Lost icon
+
+#Center Survivor icons
+survivor_icons = {size: [] for size in (14, 20, 36)}
+for survivor_id in range(8):
+    row, col = divmod(survivor_id, 3)
+    tile = survivor.subsurface((col * 32, row * 32, 32, 32))
+    artwork = tile.subsurface(tile.get_bounding_rect())
+    width, height = artwork.get_size()
+
+    for size, icons in survivor_icons.items():
+        scale = size / max(width, height)
+        dimensions = (round(width * scale), round(height * scale))
+        icons.append(pg.transform.scale(artwork, dimensions))
 
 engine = Engine()
 
