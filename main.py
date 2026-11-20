@@ -1,11 +1,29 @@
 import pygame as pg
 
+from pathlib import Path
+
 from backend import Engine
 
 pg.init()
 
 screen = pg.display.set_mode((1024, 768))
 pg.display.set_caption("Riptide - Ocean Rescue")
+
+#Survivors icon
+asset_dir = Path(__file__).resolve().parent / "assets"
+sheet = pg.image.load(str(asset_dir / "Survivors.png")).convert_alpha()
+
+# Crop transparency so the visible artwork is centered in its square.
+survivor_icons = {size: [] for size in (14, 20, 36)}
+for survivor_id in range(8):
+    row, col = divmod(survivor_id, 3)
+    tile = sheet.subsurface((col * 32, row * 32, 32, 32))
+    artwork = tile.subsurface(tile.get_bounding_rect())
+    width, height = artwork.get_size()
+    for size, icons in survivor_icons.items():
+        scale = size / max(width, height)
+        dimensions = (round(width * scale), round(height * scale))
+        icons.append(pg.transform.scale(artwork, dimensions))
 
 clock = pg.time.Clock()
 font = pg.font.Font(None, 72)
@@ -109,10 +127,31 @@ while running:
             #Black
             pg.draw.rect(screen, "#050f18", rect, 1)
 
-            #Rescued square
-            #Red Mark
+            #Survivor Icons
             if state == 2:
-                pg.draw.circle(screen, "#f16c75", rect.center, 9)
+                rescued_ids = engine.rescued_survivor_ids(row, col)
+                count = len(rescued_ids)
+
+                #In 1 Square
+                if count == 1: 
+                    columns, size = 1, 36
+                elif count <= 4:
+                    columns, size = 2, 20
+                else:
+                    columns, size = 3, 14
+
+                pitch = size + 1
+                rows = (count + columns - 1) // columns
+
+                for index, survivor_id in enumerate(rescued_ids):
+                    icon_row, icon_col = divmod(index, columns)
+                    row_count = min(columns, count - icon_row * columns)
+                    center = (
+                              rect.centerx + icon_col * pitch - (row_count - 1) * pitch // 2,
+                              rect.centery + icon_row * pitch - (rows - 1) * pitch // 2,
+                    )
+                    icon = survivor_icons[size][survivor_id]
+                    screen.blit(icon, icon.get_rect(center=center))
 
             #Crash square
             if row == crash_row and col == crash_col:
