@@ -155,10 +155,17 @@ def start_round():
 
     return new_engine, new_current, new_plane, new_plane_rect, new_waves
 
+#Instructions Screen
+def instructions():
+    panel = pg.Rect(80, 100, 864, 570)
+    pg.draw.rect(screen, "#102b40", panel, border_radius=12)
+
 pg.init()
 
 screen = pg.display.set_mode((1024, 768))
 pg.display.set_caption("Riptide - Ocean Rescue")
+
+pg.key.stop_text_input()
 
 clock = pg.time.Clock()
 font = pg.font.Font(None, 72)
@@ -168,11 +175,11 @@ star_font = pg.font.SysFont("Segoe UI Symbol", 42)
 running = True
 
 GRID_SIZE = 12
-CELL_SIZE = 46 #Square's Width and Height in Pixels
+CELL_SIZE = 36 #Square's Width and Height in Pixels
 
 #Grid's Top-Left Position in the Window
-GRID_X = 54
-GRID_Y = 145
+GRID_X = 95
+GRID_Y = 215
 
 #Load Assets
 asset_dir = Path(__file__).resolve().parent / "assets"
@@ -182,7 +189,7 @@ plane_icons = load_icons(asset_dir / "Plane_L.png", CELL_SIZE * 2 - 8) #Plane ic
 lost_icons = load_icons(asset_dir / "Lost.png", 32) #Lost icon
 
 #Center Survivor Icons
-survivor_icons = {size: [] for size in (14, 20, 36)}
+survivor_icons = {size: [] for size in (10, 16, 32)}
 for survivor_id in range(8):
     row, col = divmod(survivor_id, 3)
     tile = survivor.subsurface((col * 32, row * 32, 32, 32))
@@ -193,6 +200,41 @@ for survivor_id in range(8):
         scale = size / max(width, height)
         dimensions = (round(width * scale), round(height * scale))
         icons.append(pg.transform.scale(artwork, dimensions))
+
+#Start Page
+start_background = pg.image.load(
+    str(asset_dir / "Start_pg.jpg")
+).convert()
+
+start_background = pg.transform.smoothscale(
+    start_background, screen.get_size()
+)
+
+#Home Page
+home_image = pg.image.load(
+    str(asset_dir / "Home_pg.jpg")
+).convert_alpha()
+
+white_pixels = pg.mask.from_threshold(
+    home_image,
+    (255, 255, 255, 255),
+    (30, 30, 30, 255)
+)
+outer_background = white_pixels.connected_component((0, 0))
+
+outer_background.to_surface(
+    surface=home_image,
+    setcolor=(0, 0, 0, 0),
+    unsetcolor=None
+)
+
+home_artwork = home_image.subsurface(
+    pg.Rect(300, 70, 880, 570)
+)
+
+home_background = pg.transform.smoothscale(
+    home_artwork, screen.get_size()
+)
 
 #Current Direction
 current_direction = ["Up", "Right", "Down", "Left"]
@@ -216,12 +258,23 @@ lost_square_icons = {}
 #Pause 
 paused = False
 
+#Start Page
+page = 'start' 
+
+#Start Button
+start_button = pg.Rect(
+    round(screen.get_width() * 0.397),
+    round(screen.get_height() * 0.684),
+    round(screen.get_width() * 0.167),
+    round(screen.get_height() * 0.065)
+)
+
 while running:
 
     milliseconds = clock.tick(60)
 
     #True: All Rescued or Lost
-    if not engine.IsGameOver() and not paused:
+    if page == 'game' and not engine.IsGameOver() and not paused:
         engine.time_update(milliseconds)
 
     game_over = engine.IsGameOver()
@@ -230,6 +283,13 @@ while running:
         
         if event.type == pg.QUIT:
             running = False
+            continue
+        
+        if page == 'start':
+            if event.type == pg.MOUSEBUTTONDOWN and event.button == 1:
+                if start_button.collidepoint(event.pos):
+                    page = "game"
+            continue
         
         #Press Ctrl + R to Restart
         if event.type == pg.KEYDOWN and event.key == pg.K_r:
@@ -257,16 +317,20 @@ while running:
             if 0 <= clicked_row < GRID_SIZE and 0 <= clicked_col < GRID_SIZE:
                 engine.IsReadytoSearch(clicked_row, clicked_col)
 
+    #Draw Background
+    if page == "start":
+        screen.blit(start_background, (0, 0))
+        pg.display.flip()
+        continue
     screen.fill("#081827")
+    screen.blit(home_background, (0, 0))
+
     lost_drawings = []
     rescued_drawings = []
 
     label_rects = []
 
     plane_overlaps_rescue = False
-
-    title = font.render("RIPTIDE", True, "#ffc76b")
-    screen.blit(title, (90, 45))
 
     #Grid Labels
     for index in range(GRID_SIZE):
@@ -337,11 +401,11 @@ while running:
 
                 #In 1 Square
                 if count == 1: 
-                    columns, size = 1, 36
+                    columns, size = 1, 32
                 elif count <= 4:
-                    columns, size = 2, 20
+                    columns, size = 2, 16
                 else:
-                    columns, size = 3, 14
+                    columns, size = 3, 10
 
                 pitch = size + 1
                 rows = (count + columns - 1) // columns
@@ -498,11 +562,11 @@ while running:
 
     #Current Direction
     current_text = f"Current: {current_direction[current]}"
-    current_label = status_font.render(current_text, True, "#ffc76b")
+    current_label = status_font.render(current_text, True, "#102b40")
     screen.blit(current_label, (650, 320))
 
     for index, text in enumerate(counts):
-        label = status_font.render(text, True, "#e9f2f5")
+        label = status_font.render(text, True, "#102b40")
         screen.blit(label, (650, 180 + index * 40))
 
     if game_over:
